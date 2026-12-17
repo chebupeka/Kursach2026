@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+<h1>Личный кабинет</h1>
+{% include 'accounts/_notifications.html' %}
+
+<h2>Абонемент</h2>
+{% if membership %}
+<table class="info">
+    <tr><th>Тариф</th><td><a href="{{ membership.get_absolute_url }}">{{ membership.plan }}</a></td></tr>
+    <tr><th>Статус</th><td class="status-{{ membership.status }}">{{ membership.get_status_display }}{% if membership.status == 'frozen' %} до {{ membership.frozen_until|date:"d.m.Y" }}{% endif %}</td></tr>
+    {% if membership.start_date %}<tr><th>Действует</th><td>с {{ membership.start_date|date:"d.m.Y" }} по {{ membership.end_date|date:"d.m.Y" }} (осталось {{ membership.days_left }} дн.)</td></tr>{% endif %}
+    <tr><th>Посещений осталось</th><td>{% if membership.visits_left is None %}{% if membership.status == 'pending' %}—{% else %}безлимит{% endif %}{% else %}{{ membership.visits_left }}, свободно для записи {{ membership.free_visits }}{% endif %}</td></tr>
+</table>
+{% else %}
+<p>Действующего абонемента нет. <a href="{% url 'club:plan_list' %}">Выбрать абонемент</a></p>
+{% endif %}
+
+<h2>Статистика</h2>
+<p>Посещено занятий: <b>{{ stats.attended }}</b> (за 30 дней: {{ stats.month }}), пропущено: {{ stats.missed }}.</p>
+<p>Избранные тренировки:
+{% for f in favorites %}<a href="{{ f.workout_type.get_absolute_url }}">{{ f.workout_type }}</a>{% if not forloop.last %}, {% endif %}{% empty %}нет{% endfor %}
+{% if favorites %} — <a href="{% url 'club:schedule' %}?favorites=on">расписание избранного</a>{% endif %}</p>
+
+<h2>Мои ближайшие занятия</h2>
+<table>
+    <tr><th>Занятие</th><th>Тренер</th><th>Зал</th><th></th></tr>
+    {% for b in upcoming %}
+    <tr><td><a href="{{ b.session.get_absolute_url }}">{{ b.session }}</a></td><td>{{ b.session.trainer }}</td><td>{{ b.session.hall.name }}</td>
+        <td><form class="inline" method="post" action="{% url 'club:booking_cancel' b.pk %}">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}"><button type="submit">отменить</button></form></td></tr>
+    {% empty %}
+    <tr><td colspan="4">Нет записей. <a href="{% url 'club:schedule' %}?free_only=on">Найти занятие</a></td></tr>
+    {% endfor %}
+</table>
+
+<h2>Последние посещения</h2>
+<table>
+    <tr><th>Занятие</th><th>Тренер</th><th>Статус</th></tr>
+    {% for b in recent %}
+    <tr><td><a href="{{ b.session.get_absolute_url }}">{{ b.session }}</a></td><td>{{ b.session.trainer }}</td>
+        <td class="status-{{ b.status }}">{{ b.get_status_display }}</td></tr>
+    {% empty %}
+    <tr><td colspan="3">Пока ничего.</td></tr>
+    {% endfor %}
+</table>
+<p><a href="{% url 'accounts:my_bookings' %}">Все записи &rarr;</a></p>
+{% endblock %}

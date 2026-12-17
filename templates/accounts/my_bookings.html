@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Мои записи{% endblock %}
+{% block content %}
+<h1>Мои записи</h1>
+<form class="filter" method="get">
+    <p><label>Статус</label> <select name="status"><option value="">все</option>
+    {% for val, label in statuses %}<option value="{{ val }}" {% if val == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></p>
+    <button type="submit">Показать</button>
+</form>
+<table>
+    <tr><th>Занятие</th><th>Тренер</th><th>Зал</th><th>Статус</th></tr>
+    {% for b in page %}
+    <tr><td><a href="{{ b.session.get_absolute_url }}">{{ b.session }}</a></td><td>{{ b.session.trainer }}</td><td>{{ b.session.hall.name }}</td>
+        <td class="status-{{ b.status }}">{{ b.get_status_display }}{% if b.cancel_reason %} <span class="muted">({{ b.cancel_reason }})</span>{% endif %}</td></tr>
+    {% empty %}
+    <tr><td colspan="4">Записей нет.</td></tr>
+    {% endfor %}
+</table>
+{% include 'includes/pagination.html' %}
+
+<h2>Мои абонементы</h2>
+<table>
+    <tr><th>№</th><th>Тариф</th><th>Статус</th><th>Период</th><th>Сумма</th></tr>
+    {% for m in memberships %}
+    <tr><td><a href="{{ m.get_absolute_url }}">{{ m.pk }}</a></td><td>{{ m.plan }}</td><td class="status-{{ m.status }}">{{ m.get_status_display }}</td>
+        <td>{% if m.start_date %}{{ m.start_date|date:"d.m.Y" }} – {{ m.end_date|date:"d.m.Y" }}{% else %}—{% endif %}</td><td>{{ m.price }}</td></tr>
+    {% empty %}
+    <tr><td colspan="5">Абонементов нет.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

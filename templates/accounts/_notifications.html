@@ -1,0 +1,6 @@
+{% if notifications %}
+<h2>Новые уведомления</h2>
+<ul>
+    {% for n in notifications %}<li>{{ n.created_at|date:"d.m H:i" }} — <a href="{% url 'club:notification_open' n.pk %}">{{ n.text }}</a></li>{% endfor %}
+</ul>
+{% endif %}

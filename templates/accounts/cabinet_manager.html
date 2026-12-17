@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Кабинет менеджера{% endblock %}
+{% block content %}
+<h1>Кабинет менеджера</h1>
+<p>Клиентов: {{ counts.clients }} | действующих абонементов: {{ counts.active }} | посещений за 7 дней: {{ counts.week_visits }}
+{% if unmarked %}| <b>неотмеченных прошедших занятий: {{ unmarked }}</b> (<a href="{% url 'club:schedule' %}?status=scheduled&date_from={% now 'Y-m-d' %}">см. расписание</a>){% endif %}</p>
+<p><a href="{% url 'club:session_add' %}">+ Занятие</a> | <a href="{% url 'club:trainer_add' %}">+ Тренер</a> |
+   <a href="{% url 'club:plan_add' %}">+ Тариф</a> | <a href="{% url 'club:workout_add' %}">+ Вид тренировки</a></p>
+{% include 'accounts/_notifications.html' %}
+
+<h2>Заявки на абонементы, ожидающие оплаты</h2>
+<table>
+    <tr><th>№</th><th>Клиент</th><th>Тариф</th><th>Сумма</th><th>Создана</th></tr>
+    {% for m in pending %}
+    <tr><td><a href="{{ m.get_absolute_url }}">{{ m.pk }}</a></td><td>{{ m.client }} ({{ m.client.phone }})</td><td>{{ m.plan }}</td>
+        <td>{{ m.price }}</td><td>{{ m.created_at|date:"d.m.Y H:i" }}</td></tr>
+    {% empty %}
+    <tr><td colspan="5">Заявок нет.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>Занятия сегодня</h2>
+{% include 'club/_sessions_table.html' with sessions=today %}
+{% endblock %}

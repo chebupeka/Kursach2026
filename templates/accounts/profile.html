@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<h1>Профиль</h1>
+<p>Логин: <b>{{ user.username }}</b>, роль: {{ user.get_role_display }}.
+<a href="{% url 'accounts:password_change' %}">Сменить пароль</a>
+{% if user.is_trainer and user.trainer %} | <a href="{% url 'club:trainer_edit' user.trainer.pk %}">Анкета тренера</a>{% endif %}</p>
+{% if user.avatar %}<p><img class="photo" src="{{ user.avatar.url }}" alt=""></p>{% endif %}
+<form class="edit" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+        <p>{{ field.label_tag }} {{ field }} {{ field.errors }}</p>
+    {% endfor %}
+    <button type="submit">Сохранить</button>
+</form>
+{% endblock %}

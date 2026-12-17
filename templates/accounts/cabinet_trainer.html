@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load club_tags %}
+{% block title %}Кабинет тренера{% endblock %}
+{% block content %}
+<h1>Кабинет тренера</h1>
+<p><a href="{{ trainer.get_absolute_url }}">Моя страница</a> | <a href="{% url 'club:trainer_edit' trainer.pk %}">Редактировать анкету</a></p>
+{% include 'accounts/_notifications.html' %}
+
+<h2>Статистика за 30 дней</h2>
+<table class="info">
+    <tr><th>Проведено занятий</th><td>{{ stats.sessions_done }}</td></tr>
+    <tr><th>Посещений / неявок</th><td>{{ stats.attended }} / {{ stats.missed }}</td></tr>
+    <tr><th>Явка</th><td>{% if stats.attendance_rate is not None %}{{ stats.attendance_rate|floatformat:1 }}%{% else %}—{% endif %}</td></tr>
+    <tr><th>Рейтинг</th><td>{{ stats.rating|stars }}</td></tr>
+</table>
+
+<h2>Нужно отметить посещаемость</h2>
+{% include 'club/_sessions_table.html' with sessions=to_mark %}
+
+<h2>Мои ближайшие занятия</h2>
+{% include 'club/_sessions_table.html' with sessions=upcoming %}
+{% endblock %}
