@@ -1,0 +1,61 @@
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    color: #000;
+    background: #fff;
+}
+
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 12px; }
+
+header { border-bottom: 2px solid #333; background: #eee; }
+header .wrap { padding-top: 8px; padding-bottom: 8px; }
+header .logo { font-size: 20px; font-weight: bold; color: #000; text-decoration: none; }
+header .user { float: right; }
+nav { margin-top: 6px; }
+nav a { margin-right: 12px; }
+nav form { display: inline; }
+
+main { padding: 12px 0 30px; }
+
+a { color: #0645ad; }
+h1 { font-size: 22px; margin: 10px 0; }
+h2 { font-size: 18px; margin: 18px 0 8px; }
+
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; }
+th, td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; }
+th { background: #ddd; }
+table.info th { width: 220px; }
+
+.messages { list-style: none; padding: 0; }
+.messages li { border: 1px solid #999; padding: 6px; margin-bottom: 4px; }
+.messages .success { background: #dfd; }
+.messages .error { background: #fdd; }
+.messages .warning { background: #ffd; }
+
+.errorlist { color: #b00; margin: 2px 0; padding-left: 18px; }
+.helptext { color: #555; font-size: 13px; }
+.muted { color: #666; }
+
+form.filter { border: 1px solid #999; padding: 6px; margin-bottom: 10px; background: #f5f5f5; }
+form.filter label { margin-right: 4px; }
+form.filter p { display: inline-block; margin: 2px 10px 2px 0; }
+
+form.edit p { margin: 8px 0; }
+form.edit label { display: block; font-weight: bold; }
+form.edit ul { list-style: none; padding-left: 0; margin: 2px 0; }
+form.edit input[type=text], form.edit input[type=email], form.edit input[type=password],
+form.edit input[type=number], form.edit select, form.edit textarea { width: 360px; max-width: 100%; }
+form.inline { display: inline; }
+
+.status-cancelled, .status-missed, .status-expired { color: #a00; }
+.status-attended, .status-active, .status-completed { color: #070; }
+.status-pending, .status-frozen { color: #a60; }
+
+.pagination { margin: 8px 0; }
+.pagination span, .pagination a { margin-right: 8px; }
+
+img.photo { max-width: 180px; border: 1px solid #999; }
+img.thumb { max-width: 60px; }
+.right { float: right; }
+.clear { clear: both; }
