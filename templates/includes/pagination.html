@@ -1,0 +1,13 @@
+{% load club_tags %}{% if page.paginator.num_pages > 1 %}
+<div class="pagination">
+    {% if page.has_previous %}
+        <a href="?{% query_replace page=1 %}">&laquo; первая</a>
+        <a href="?{% query_replace page=page.previous_page_number %}">&lsaquo; назад</a>
+    {% endif %}
+    <span>страница {{ page.number }} из {{ page.paginator.num_pages }} (всего {{ page.paginator.count }})</span>
+    {% if page.has_next %}
+        <a href="?{% query_replace page=page.next_page_number %}">вперёд &rsaquo;</a>
+        <a href="?{% query_replace page=page.paginator.num_pages %}">последняя &raquo;</a>
+    {% endif %}
+</div>
+{% endif %}
