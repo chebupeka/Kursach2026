@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Виды тренировок{% endblock %}
+{% block content %}
+<h1>Виды тренировок</h1>
+{% if user.is_manager %}<p><a href="{% url 'club:workout_add' %}">+ Добавить вид тренировки</a></p>{% endif %}
+<form class="filter" method="get">
+    <p><label>Поиск</label> <input type="text" name="q" value="{{ q }}"></p>
+    <p><label>Интенсивность</label>
+    <select name="intensity"><option value="">любая</option>
+        {% for val, label in intensities %}<option value="{{ val }}" {% if val == intensity %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></p>
+    <button type="submit">Найти</button> <a href="{{ request.path }}">сбросить</a>
+</form>
+<table>
+    <tr><th>Название</th><th>Интенсивность</th><th>Длительность</th><th>Тренеров</th><th>Ближайших занятий</th>{% if user.is_client %}<th>Избранное</th>{% endif %}</tr>
+    {% for w in workouts %}
+    <tr>
+        <td><a href="{{ w.get_absolute_url }}">{{ w.name }}</a>{% if not w.is_active %} <span class="muted">(не проводится)</span>{% endif %}</td>
+        <td>{{ w.get_intensity_display }}</td>
+        <td>{{ w.duration_minutes }} мин</td>
+        <td>{{ w.trainers_count }}</td>
+        <td>{{ w.upcoming_count }}</td>
+        {% if user.is_client %}<td>
+            <form class="inline" method="post" action="{% url 'club:favorite_toggle' w.pk %}">{% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit">{% if w.pk in favorites %}убрать{% else %}в избранное{% endif %}</button>
+            </form>
+        </td>{% endif %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">Ничего не найдено.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

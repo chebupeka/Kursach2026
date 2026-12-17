@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Удаление{% endblock %}
+{% block content %}
+<h1>Удаление</h1>
+<p>Удалить «{{ object }}»? Действие нельзя отменить.</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Да, удалить</button>
+    <a href="javascript:history.back()">Отмена</a>
+</form>
+{% endblock %}

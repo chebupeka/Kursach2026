@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Абонементы клиентов{% endblock %}
+{% block content %}
+<h1>Абонементы клиентов</h1>
+{% include 'includes/filter_form.html' %}
+<table>
+    <tr><th>№</th><th>Клиент</th><th>Тариф</th><th>Статус</th><th>Период</th><th>Осталось</th><th>Сумма</th><th>Оформлен</th></tr>
+    {% for m in page %}
+    <tr>
+        <td><a href="{{ m.get_absolute_url }}">{{ m.pk }}</a></td>
+        <td><a href="{% url 'club:client_detail' m.client.pk %}">{{ m.client }}</a></td>
+        <td>{{ m.plan }}</td>
+        <td class="status-{{ m.status }}">{{ m.get_status_display }}</td>
+        <td>{% if m.start_date %}{{ m.start_date|date:"d.m.Y" }} – {{ m.end_date|date:"d.m.Y" }}{% else %}—{% endif %}</td>
+        <td>{% if m.visits_left is None %}безлимит{% else %}{{ m.visits_left }}{% endif %}</td>
+        <td>{{ m.price }}</td>
+        <td>{{ m.created_at|date:"d.m.Y H:i" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8">Ничего не найдено.</td></tr>
+    {% endfor %}
+</table>
+{% include 'includes/pagination.html' %}
+{% endblock %}

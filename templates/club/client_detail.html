@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}{{ client }}{% endblock %}
+{% block content %}
+<h1>Клиент: {{ client.full_name|default:client.username }}</h1>
+<table class="info">
+    <tr><th>Логин</th><td>{{ client.username }}</td></tr>
+    <tr><th>Телефон</th><td>{{ client.phone }}</td></tr>
+    <tr><th>E-mail</th><td>{{ client.email }}</td></tr>
+    <tr><th>Дата рождения</th><td>{{ client.birth_date|date:"d.m.Y"|default:"—" }}</td></tr>
+    <tr><th>Зарегистрирован</th><td>{{ client.date_joined|date:"d.m.Y" }}</td></tr>
+    <tr><th>Посещений / неявок / отмен</th><td>{{ stats.attended }} / {{ stats.missed }} / {{ stats.cancelled }}</td></tr>
+</table>
+
+<h2>Абонементы</h2>
+<table>
+    <tr><th>№</th><th>Тариф</th><th>Статус</th><th>Период</th><th>Осталось</th><th>Сумма</th></tr>
+    {% for m in memberships %}
+    <tr><td><a href="{{ m.get_absolute_url }}">{{ m.pk }}</a></td><td>{{ m.plan }}</td>
+        <td class="status-{{ m.status }}">{{ m.get_status_display }}</td>
+        <td>{% if m.start_date %}{{ m.start_date|date:"d.m.Y" }} – {{ m.end_date|date:"d.m.Y" }}{% else %}—{% endif %}</td>
+        <td>{% if m.visits_left is None %}—{% else %}{{ m.visits_left }}{% endif %}</td><td>{{ m.price }}</td></tr>
+    {% empty %}
+    <tr><td colspan="6">Абонементов нет.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>Записи на занятия</h2>
+<table>
+    <tr><th>Занятие</th><th>Тренер</th><th>Статус</th><th>Создана</th></tr>
+    {% for b in page %}
+    <tr><td><a href="{{ b.session.get_absolute_url }}">{{ b.session }}</a></td><td>{{ b.session.trainer }}</td>
+        <td class="status-{{ b.status }}">{{ b.get_status_display }}</td><td>{{ b.created_at|date:"d.m.Y H:i" }}</td></tr>
+    {% empty %}
+    <tr><td colspan="4">Записей нет.</td></tr>
+    {% endfor %}
+</table>
+{% include 'includes/pagination.html' %}
+{% endblock %}

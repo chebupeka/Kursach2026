@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Расписание{% endblock %}
+{% block content %}
+<h1>Расписание занятий</h1>
+{% if user.is_manager %}<p><a href="{% url 'club:session_add' %}">+ Добавить занятие</a></p>{% endif %}
+{% include 'includes/filter_form.html' %}
+<p class="muted">Показаны занятия с {{ date_from|date:"d.m.Y" }} по {{ date_to|date:"d.m.Y" }}.</p>
+{% include 'club/_sessions_table.html' with sessions=page %}
+{% include 'includes/pagination.html' %}
+{% endblock %}

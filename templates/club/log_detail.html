@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Запись журнала{% endblock %}
+{% block content %}
+<h1>Запись журнала №{{ entry.pk }}</h1>
+<table class="info">
+    <tr><th>Время</th><td>{{ entry.created_at|date:"d.m.Y H:i:s" }}</td></tr>
+    <tr><th>Пользователь</th><td>{{ entry.user|default:"система" }}</td></tr>
+    <tr><th>Действие</th><td>{{ entry.get_action_display }}</td></tr>
+    <tr><th>Объект</th><td>{{ entry.content_type.name }}: {% if obj_url %}<a href="{{ obj_url }}">{{ entry.object_repr }}</a>{% else %}{{ entry.object_repr }}{% if obj is None %} (удалён){% endif %}{% endif %}</td></tr>
+    {% if entry.new_status %}<tr><th>Статус</th><td>{{ entry.old_status|default:"—" }} &rarr; {{ entry.new_status }}</td></tr>{% endif %}
+    {% if entry.comment %}<tr><th>Комментарий</th><td>{{ entry.comment }}</td></tr>{% endif %}
+</table>
+
+<h2>{% if entry.action == 'create' %}Данные при создании{% else %}Состояние объекта до операции{% endif %}</h2>
+<table class="info">
+    {% for key, value in entry.snapshot.items %}
+    <tr><th>{{ key }}</th><td>{{ value|default_if_none:"—" }}</td></tr>
+    {% empty %}
+    <tr><td>Снимок не сохранён.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>Вся история объекта</h2>
+<table>
+    <tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Статус</th><th>Комментарий</th></tr>
+    {% for h in timeline %}
+    <tr {% if h.pk == entry.pk %}style="font-weight:bold"{% endif %}>
+        <td><a href="{% url 'club:log_detail' h.pk %}">{{ h.created_at|date:"d.m.Y H:i:s" }}</a></td>
+        <td>{{ h.user|default:"система" }}</td><td>{{ h.get_action_display }}</td>
+        <td>{% if h.old_status %}{{ h.old_status }} &rarr; {% endif %}{{ h.new_status }}</td><td>{{ h.comment }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

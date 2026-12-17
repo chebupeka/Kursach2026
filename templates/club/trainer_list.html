@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load club_tags %}
+{% block title %}Тренеры{% endblock %}
+{% block content %}
+<h1>Тренеры</h1>
+{% if user.is_manager %}<p><a href="{% url 'club:trainer_add' %}">+ Добавить тренера</a></p>{% endif %}
+{% include 'includes/filter_form.html' %}
+<table>
+    <tr><th>Фото</th><th>Тренер</th><th>Ведёт</th><th>Стаж</th><th>Рейтинг</th>{% if user.is_manager %}<th>Работает</th>{% endif %}</tr>
+    {% for t in page %}
+    <tr>
+        <td>{% if t.photo %}<img class="thumb" src="{{ t.photo.url }}" alt="">{% endif %}</td>
+        <td><a href="{{ t.get_absolute_url }}">{{ t }}</a></td>
+        <td>{% for s in t.specializations.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        <td>{{ t.experience_years }} л.</td>
+        <td>{{ t.rating|stars }} ({{ t.reviews_count }})</td>
+        {% if user.is_manager %}<td>{{ t.is_active|yesno:"да,нет" }}</td>{% endif %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">Тренеры не найдены.</td></tr>
+    {% endfor %}
+</table>
+{% include 'includes/pagination.html' %}
+{% endblock %}

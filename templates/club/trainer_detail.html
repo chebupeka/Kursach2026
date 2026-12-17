@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load club_tags %}
+{% block title %}{{ trainer }}{% endblock %}
+{% block content %}
+<h1>{{ trainer.user.full_name }}</h1>
+{% if can_edit %}<p><a href="{% url 'club:trainer_edit' trainer.pk %}">Редактировать анкету</a></p>{% endif %}
+{% if trainer.photo %}<p><img class="photo" src="{{ trainer.photo.url }}" alt=""></p>{% endif %}
+<table class="info">
+    <tr><th>Ведёт</th><td>{% for s in trainer.specializations.all %}<a href="{{ s.get_absolute_url }}">{{ s.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>
+    <tr><th>Стаж</th><td>{{ trainer.experience_years }} лет</td></tr>
+    <tr><th>Рейтинг</th><td>{{ trainer.rating|stars }} из 5 (отзывов: {{ trainer.reviews_count }})</td></tr>
+    {% if not trainer.is_active %}<tr><th>Статус</th><td class="status-cancelled">не работает</td></tr>{% endif %}
+</table>
+{% if trainer.bio %}<p>{{ trainer.bio|linebreaksbr }}</p>{% endif %}
+
+<h2>Ближайшие занятия</h2>
+{% include 'club/_sessions_table.html' with sessions=upcoming %}
+
+<h2>Отзывы</h2>
+{% if review_form %}
+<form class="edit" method="post" action="{% url 'club:review_add' trainer.pk %}">{% csrf_token %}
+    <b>Оставить отзыв</b>
+    {{ review_form.as_p }}
+    <button type="submit">Отправить</button>
+</form>
+{% elif my_review %}
+<p>Ваш отзыв: {{ my_review.rating }}/5 — <a href="{% url 'club:review_edit' my_review.pk %}">изменить</a></p>
+{% elif user.is_client %}
+<p class="muted">Отзыв можно оставить после посещения занятия у этого тренера.</p>
+{% endif %}
+
+{% for r in reviews %}
+<p><b>{{ r.client.first_name|default:r.client.username }}</b>, {{ r.created_at|date:"d.m.Y" }}, оценка {{ r.rating }}/5
+{% if r.client == user or user.is_manager %}
+    <form class="inline" method="post" action="{% url 'club:review_delete' r.pk %}">{% csrf_token %}<button type="submit">удалить</button></form>
+{% endif %}
+<br>{{ r.text|linebreaksbr }}</p>
+{% empty %}
+<p>Отзывов пока нет.</p>
+{% endfor %}
+{% with page=reviews %}{% include 'includes/pagination.html' %}{% endwith %}
+{% endblock %}

@@ -1,0 +1,15 @@
+<table>
+    <tr><th>Дата и время</th><th>Тренировка</th><th>Тренер</th><th>Зал</th><th>Мест</th><th>Статус</th></tr>
+    {% for s in sessions %}
+    <tr>
+        <td><a href="{{ s.get_absolute_url }}">{{ s.start_at|date:"D d.m H:i" }}–{{ s.end_at|date:"H:i" }}</a></td>
+        <td>{{ s.workout_type }}{% if s.is_mine %} <b>(вы записаны)</b>{% endif %}</td>
+        <td>{{ s.trainer }}</td>
+        <td>{{ s.hall.name }}</td>
+        <td>{{ s.booked_count }} / {{ s.capacity }}</td>
+        <td class="status-{{ s.status }}">{{ s.get_status_display }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">Занятий не найдено.</td></tr>
+    {% endfor %}
+</table>

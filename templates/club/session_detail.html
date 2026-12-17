@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}{{ session }}{% endblock %}
+{% block content %}
+<h1>{{ session.workout_type }} — {{ session.start_at|date:"d.m.Y H:i" }}</h1>
+
+<table class="info">
+    <tr><th>Вид тренировки</th><td><a href="{{ session.workout_type.get_absolute_url }}">{{ session.workout_type }}</a> (интенсивность: {{ session.workout_type.get_intensity_display|lower }})</td></tr>
+    <tr><th>Время</th><td>{{ session.start_at|date:"l, d.m.Y H:i" }} – {{ session.end_at|date:"H:i" }}</td></tr>
+    <tr><th>Тренер</th><td><a href="{{ session.trainer.get_absolute_url }}">{{ session.trainer }}</a></td></tr>
+    <tr><th>Зал</th><td>{{ session.hall.name }}</td></tr>
+    <tr><th>Записано / мест</th><td>{{ session.booked_count }} / {{ session.capacity }} (свободно {{ session.places_left }})</td></tr>
+    <tr><th>Статус</th><td class="status-{{ session.status }}">{{ session.get_status_display }}</td></tr>
+    {% if session.note %}<tr><th>Примечание</th><td>{{ session.note }}</td></tr>{% endif %}
+</table>
+
+{% if user.is_client %}
+    {% if my_booking %}
+        <p>Ваша запись: <b class="status-{{ my_booking.status }}">{{ my_booking.get_status_display }}</b>.</p>
+        {% if my_booking.status == 'booked' and session.is_bookable %}
+        <form method="post" action="{% url 'club:booking_cancel' my_booking.pk %}">{% csrf_token %}
+            <button type="submit">Отменить запись</button>
+        </form>
+        {% endif %}
+    {% elif session.is_bookable %}
+        <form method="post" action="{% url 'club:session_book' session.pk %}">{% csrf_token %}
+            <button type="submit">Записаться</button>
+        </form>
+    {% endif %}
+{% elif not user.is_authenticated and session.is_bookable %}
+    <p><a href="{% url 'accounts:login' %}?next={{ request.path }}">Войдите</a>, чтобы записаться.</p>
+{% endif %}
+
+{% if can_manage %}
+<h2>Управление занятием</h2>
+<p>
+{% if user.is_manager and session.is_bookable %}
+    <a href="{% url 'club:session_edit' session.pk %}">Изменить</a> |
+    <a href="{% url 'club:session_delete' session.pk %}">Удалить</a>
+{% endif %}
+</p>
+{% if session.is_bookable %}
+<form method="post" action="{% url 'club:session_cancel' session.pk %}">{% csrf_token %}
+    Отменить занятие, причина: {{ cancel_form.reason }} <button type="submit">Отменить занятие</button>
+</form>
+{% endif %}
+{% if session.status == 'scheduled' and session.is_past %}
+<form method="post" action="{% url 'club:session_complete' session.pk %}">{% csrf_token %}
+    <button type="submit">Завершить занятие</button> <span class="muted">(неотмеченным будет поставлено «не пришёл»)</span>
+</form>
+{% endif %}
+
+<h2>Список записавшихся</h2>
+<table>
+    <tr><th>#</th><th>Клиент</th><th>Телефон</th><th>Абонемент</th><th>Статус</th><th>Действия</th></tr>
+    {% for b in roster %}
+    <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{% if user.is_manager %}<a href="{% url 'club:client_detail' b.client.pk %}">{{ b.client }}</a>{% else %}{{ b.client }}{% endif %}</td>
+        <td>{{ b.client.phone }}</td>
+        <td>{{ b.membership.plan }}</td>
+        <td class="status-{{ b.status }}">{{ b.get_status_display }}{% if b.cancel_reason %}<br><span class="muted">{{ b.cancel_reason }}</span>{% endif %}</td>
+        <td>
+        {% if session.is_past and session.status != 'cancelled' and b.status != 'cancelled' %}
+            <form class="inline" method="post" action="{% url 'club:booking_mark' b.pk %}">{% csrf_token %}
+                <input type="hidden" name="status" value="attended"><button type="submit" {% if b.status == 'attended' %}disabled{% endif %}>Пришёл</button>
+            </form>
+            <form class="inline" method="post" action="{% url 'club:booking_mark' b.pk %}">{% csrf_token %}
+                <input type="hidden" name="status" value="missed"><button type="submit" {% if b.status == 'missed' %}disabled{% endif %}>Не пришёл</button>
+            </form>
+        {% elif b.status == 'booked' and user.is_manager %}
+            <form class="inline" method="post" action="{% url 'club:booking_cancel' b.pk %}">{% csrf_token %}
+                <input type="hidden" name="reason" value="Отменена администрацией"><button type="submit">Отменить запись</button>
+            </form>
+        {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">Записей нет.</td></tr>
+    {% endfor %}
+</table>
+{% endif %}
+
+{% if history %}
+<h2>История изменений</h2>
+{% include 'club/_history.html' %}
+{% endif %}
+{% endblock %}

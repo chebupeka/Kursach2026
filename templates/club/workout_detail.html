@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ workout }}{% endblock %}
+{% block content %}
+<h1>{{ workout.name }}</h1>
+{% if user.is_manager %}<p><a href="{% url 'club:workout_edit' workout.pk %}">Изменить</a> | <a href="{% url 'club:workout_delete' workout.pk %}">Удалить</a></p>{% endif %}
+{% if user.is_client %}
+<form method="post" action="{% url 'club:favorite_toggle' workout.pk %}">{% csrf_token %}
+    <button type="submit">{% if is_favorite %}Убрать из избранного{% else %}Добавить в избранное{% endif %}</button>
+</form>
+{% endif %}
+{% if workout.image %}<p><img class="photo" src="{{ workout.image.url }}" alt=""></p>{% endif %}
+<table class="info">
+    <tr><th>Интенсивность</th><td>{{ workout.get_intensity_display }}</td></tr>
+    <tr><th>Длительность</th><td>{{ workout.duration_minutes }} мин</td></tr>
+    <tr><th>Тренеры</th><td>{% for t in trainers %}<a href="{{ t.get_absolute_url }}">{{ t }}</a>{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td></tr>
+    <tr><th>Входит в абонементы</th><td>{% for p in plans %}<a href="{{ p.get_absolute_url }}">{{ p.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td></tr>
+</table>
+{% if workout.description %}<p>{{ workout.description|linebreaksbr }}</p>{% endif %}
+<h2>Ближайшие занятия</h2>
+{% include 'club/_sessions_table.html' with sessions=upcoming %}
+{% endblock %}

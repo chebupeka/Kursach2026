@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Абонемент №{{ m.pk }}{% endblock %}
+{% block content %}
+<h1>Абонемент №{{ m.pk }} «{{ m.plan }}»</h1>
+<table class="info">
+    <tr><th>Клиент</th><td>{% if user.is_manager %}<a href="{% url 'club:client_detail' m.client.pk %}">{{ m.client }}</a>{% else %}{{ m.client }}{% endif %}</td></tr>
+    <tr><th>Статус</th><td class="status-{{ m.status }}">{{ m.get_status_display }}{% if m.status == 'frozen' %} до {{ m.frozen_until|date:"d.m.Y" }}{% endif %}</td></tr>
+    <tr><th>Стоимость</th><td>{{ m.price }} руб.</td></tr>
+    <tr><th>Действует</th><td>{% if m.start_date %}с {{ m.start_date|date:"d.m.Y" }} по {{ m.end_date|date:"d.m.Y" }}{% if m.is_open %} (осталось {{ m.days_left }} дн.){% endif %}{% else %}после оплаты{% endif %}</td></tr>
+    <tr><th>Осталось посещений</th><td>{% if m.visits_left is None %}{% if m.plan.is_unlimited %}безлимит{% else %}{{ m.plan.visits_limit }} (после активации){% endif %}{% else %}{{ m.visits_left }} (из них забронировано {{ m.reserved_visits }}){% endif %}</td></tr>
+    <tr><th>Заморозка</th><td>{% if m.plan.freeze_days %}{{ m.plan.freeze_days }} дн., {{ m.freeze_used|yesno:"использована,не использована" }}{% else %}не предусмотрена{% endif %}</td></tr>
+    <tr><th>Оформлен</th><td>{{ m.created_at|date:"d.m.Y H:i" }}{% if m.activated_by %}, оплату подтвердил {{ m.activated_by }} {{ m.paid_at|date:"d.m.Y H:i" }}{% endif %}</td></tr>
+</table>
+
+{% if user.is_manager and m.status == 'pending' %}
+<form method="post" action="{% url 'club:membership_activate' m.pk %}">{% csrf_token %}
+    Оплата получена, начало действия: {{ activate_form.start_date }} <button type="submit">Активировать</button>
+</form>
+{% endif %}
+{% if m.status == 'active' and m.plan.freeze_days and not m.freeze_used and m.client == user %}
+<form method="post" action="{% url 'club:membership_freeze' m.pk %}">{% csrf_token %}
+    <button type="submit" onclick="return confirm('Заморозить абонемент на {{ m.plan.freeze_days }} дн.? Записи на этот период будут отменены.')">Заморозить на {{ m.plan.freeze_days }} дн.</button>
+</form>
+{% endif %}
+{% if m.is_open %}{% if user.is_manager or m.status == 'pending' %}
+<form method="post" action="{% url 'club:membership_cancel' m.pk %}">{% csrf_token %}
+    {% if user.is_manager %}Причина: <input type="text" name="reason" maxlength="200">{% endif %}
+    <button type="submit" onclick="return confirm('Отменить абонемент?')">Отменить абонемент</button>
+</form>
+{% endif %}{% endif %}
+
+<h2>Посещения по абонементу</h2>
+<table>
+    <tr><th>Занятие</th><th>Тренер</th><th>Статус</th></tr>
+    {% for b in bookings %}
+    <tr><td><a href="{{ b.session.get_absolute_url }}">{{ b.session }}</a></td><td>{{ b.session.trainer }}</td>
+        <td class="status-{{ b.status }}">{{ b.get_status_display }}</td></tr>
+    {% empty %}
+    <tr><td colspan="3">Записей нет.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>История статусов</h2>
+{% include 'club/_history.html' %}
+{% endblock %}

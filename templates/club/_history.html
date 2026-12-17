@@ -1,0 +1,15 @@
+<table>
+    <tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Статус</th><th>Комментарий</th><th></th></tr>
+    {% for h in history %}
+    <tr>
+        <td>{{ h.created_at|date:"d.m.Y H:i" }}</td>
+        <td>{{ h.user|default:"система" }}</td>
+        <td>{{ h.get_action_display }}</td>
+        <td>{% if h.old_status %}{{ h.old_status }} &rarr; {% endif %}{{ h.new_status }}</td>
+        <td>{{ h.comment }}</td>
+        <td>{% if user.is_manager %}<a href="{% url 'club:log_detail' h.pk %}">состояние</a>{% endif %}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">Изменений нет.</td></tr>
+    {% endfor %}
+</table>
