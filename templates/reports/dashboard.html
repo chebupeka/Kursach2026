@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load club_tags %}
+{% block title %}Отчёты{% endblock %}
+{% block content %}
+<h1>Статистика и отчёты</h1>
+{% include 'includes/filter_form.html' %}
+<p class="muted">Период: {{ date_from|date:"d.m.Y" }} – {{ date_to|date:"d.m.Y" }}</p>
+
+<h2>Выручка по абонементам</h2>
+<p>Итого: <b>{{ revenue.totals.total|default:0 }} руб.</b>, продано {{ revenue.totals.count }} шт.,
+средний чек {{ revenue.totals.avg|default:0|floatformat:2 }} руб.</p>
+<table>
+    <tr><th>Тариф</th><th>Продано</th><th>Сумма, руб.</th></tr>
+    {% for r in revenue.by_plan %}<tr><td>{{ r.plan__name }}</td><td>{{ r.count }}</td><td>{{ r.total }}</td></tr>
+    {% empty %}<tr><td colspan="3">Продаж нет.</td></tr>{% endfor %}
+</table>
+<table>
+    <tr><th>Месяц</th><th>Продано</th><th>Сумма, руб.</th></tr>
+    {% for r in revenue.by_month %}<tr><td>{{ r.month|date:"F Y" }}</td><td>{{ r.count }}</td><td>{{ r.total }}</td></tr>
+    {% empty %}<tr><td colspan="3">—</td></tr>{% endfor %}
+</table>
+
+<h2>Тренеры</h2>
+<p><a href="{% url 'reports:trainers_csv' %}?{{ request.GET.urlencode }}">Выгрузить в CSV</a></p>
+<table>
+    <tr><th>Тренер</th><th>Проведено занятий</th><th>Посещений</th><th>Неявок</th><th>Явка</th><th>Рейтинг</th></tr>
+    {% for t in trainers %}
+    <tr><td><a href="{{ t.get_absolute_url }}">{{ t }}</a></td><td>{{ t.sessions_done }}</td><td>{{ t.attended }}</td><td>{{ t.missed }}</td>
+        <td>{% if t.attendance_rate is not None %}{{ t.attendance_rate|floatformat:1 }}%{% else %}—{% endif %}</td><td>{{ t.rating|stars }}</td></tr>
+    {% endfor %}
+</table>
+
+<h2>Виды тренировок: популярность и заполняемость</h2>
+<table>
+    <tr><th>Тренировка</th><th>Занятий</th><th>Мест всего</th><th>Записей</th><th>Посещений</th><th>Заполняемость</th></tr>
+    {% for w in workouts %}
+    <tr><td>{{ w.name }}</td><td>{{ w.sessions }}</td><td>{{ w.places }}</td><td>{{ w.taken }}</td><td>{{ w.attended }}</td><td>{{ w.load }}%</td></tr>
+    {% empty %}<tr><td colspan="6">Нет данных.</td></tr>{% endfor %}
+</table>
+
+<h2>Посещения по дням недели</h2>
+<table>
+    <tr>{% for d in weekdays %}<th>{{ d.day }}</th>{% endfor %}</tr>
+    <tr>{% for d in weekdays %}<td>{{ d.count }}</td>{% endfor %}</tr>
+</table>
+
+<h2>Посещения по часам</h2>
+<table>
+    <tr>{% for h in hours %}<th>{{ h.hour }}:00</th>{% endfor %}</tr>
+    <tr>{% for h in hours %}<td>{{ h.c }}</td>{% empty %}<td>Нет данных.</td>{% endfor %}</tr>
+</table>
+
+<h2>Самые активные клиенты</h2>
+<table>
+    <tr><th>Клиент</th><th>Посещений</th><th>Неявок</th></tr>
+    {% for c in top_clients %}<tr><td><a href="{% url 'club:client_detail' c.pk %}">{{ c }}</a></td><td>{{ c.visits }}</td><td>{{ c.missed }}</td></tr>
+    {% empty %}<tr><td colspan="3">Нет данных.</td></tr>{% endfor %}
+</table>
+
+<h2>Абонементы по статусам (всего)</h2>
+<table>
+    <tr><th>Статус</th><th>Количество</th></tr>
+    {% for s in statuses %}<tr><td>{{ s.status }}</td><td>{{ s.count }}</td></tr>{% endfor %}
+</table>
+{% endblock %}
