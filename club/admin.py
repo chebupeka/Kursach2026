@@ -25,8 +25,14 @@ class HallCapacityAdmin(admin.ModelAdmin):
         return obj.hall.name
 
 
+class HallCapacityInline(admin.TabularInline):
+    model = HallCapacity
+    extra = 1
+
+
 @admin.register(Hall)
 class HallAdmin(admin.ModelAdmin):
+    inlines = (HallCapacityInline,)
     list_display = ('name', 'capacity')
     search_fields = ('name',)
 

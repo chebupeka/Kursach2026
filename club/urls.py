@@ -38,6 +38,7 @@ urlpatterns = [
 
     # залы
     path('halls/', views.hall_list, name='hall_list'),
+    path('halls/capacity/', views.hall_capacity, name='hall_capacity'),
     path('halls/add/', views.HallCreate.as_view(), name='hall_add'),
     path('halls/<int:pk>/edit/', views.HallUpdate.as_view(), name='hall_edit'),
     path('halls/<int:pk>/delete/', views.HallDelete.as_view(), name='hall_delete'),

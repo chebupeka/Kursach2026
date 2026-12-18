@@ -2,7 +2,8 @@
 {% block title %}Залы{% endblock %}
 {% block content %}
 <h1>Залы</h1>
-<p><a href="{% url 'club:hall_add' %}">+ Добавить зал</a></p>
+<p><a href="{% url 'club:hall_add' %}">+ Добавить зал</a> |
+    <a href="{% url 'club:hall_capacity' %}">Вместимость по годам</a></p>
 <table>
     <tr><th>Название</th><th>Вместимость</th><th>Описание</th><th>Будущих занятий</th><th></th></tr>
     {% for h in halls %}
@@ -13,12 +14,5 @@
     {% endfor %}
 </table>
 <h2>Вместимость залов по годам</h2>
-<table>
-    <tr><th>Название зала</th><th>Год</th><th>Вместимость</th></tr>
-    {% for row in capacities %}
-    <tr><td>{{ row.hall.name }}</td><td>{{ row.year }}</td><td>{{ row.capacity }}</td></tr>
-    {% empty %}
-    <tr><td colspan="3">Данных пока нет.</td></tr>
-    {% endfor %}
-</table>
+{% include 'club/hall_capacity_table.html' %}
 {% endblock %}

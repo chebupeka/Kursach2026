@@ -431,6 +431,13 @@ def hall_list(request):
     })
 
 
+@role_required('manager')
+def hall_capacity(request):
+    return render(request, 'club/hall_capacity.html', {
+        'capacities': HallCapacity.objects.select_related('hall'),
+    })
+
+
 class HallCreate(ManagerRequiredMixin, LoggedFormMixin, CreateView):
     model = Hall
     form_class = HallForm

@@ -1,0 +1,11 @@
+{% if user.is_staff and perms.club.add_hallcapacity %}
+<p><a href="{% url 'admin:club_hallcapacity_add' %}">+ Добавить запись</a></p>
+{% endif %}
+<table>
+    <tr><th>Название зала</th><th>Год</th><th>Вместимость</th></tr>
+    {% for row in capacities %}
+    <tr><td>{{ row.hall.name }}</td><td>{{ row.year }}</td><td>{{ row.capacity }}</td></tr>
+    {% empty %}
+    <tr><td colspan="3">Данных пока нет.</td></tr>
+    {% endfor %}
+</table>
