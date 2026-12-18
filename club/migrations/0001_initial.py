@@ -66,7 +66,7 @@ class Migration(migrations.Migration):
                 'verbose_name': 'Зал',
                 'verbose_name_plural': 'Залы',
                 'ordering': ['name'],
-                'constraints': [models.CheckConstraint(condition=models.Q(('capacity__gt', 0)), name='hall_capacity_positive')],
+                'constraints': [models.CheckConstraint(check=models.Q(('capacity__gt', 0)), name='hall_capacity_positive')],
             },
         ),
         migrations.CreateModel(
@@ -209,7 +209,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name='membership',
-            constraint=models.CheckConstraint(condition=models.Q(('end_date__isnull', True), ('end_date__gte', models.F('start_date')), _connector='OR'), name='membership_dates_order'),
+            constraint=models.CheckConstraint(check=models.Q(('end_date__isnull', True), ('end_date__gte', models.F('start_date')), _connector='OR'), name='membership_dates_order'),
         ),
         migrations.AddIndex(
             model_name='operationlog',
@@ -221,7 +221,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name='review',
-            constraint=models.CheckConstraint(condition=models.Q(('rating__gte', 1), ('rating__lte', 5)), name='rating_1_5'),
+            constraint=models.CheckConstraint(check=models.Q(('rating__gte', 1), ('rating__lte', 5)), name='rating_1_5'),
         ),
         migrations.AddConstraint(
             model_name='booking',
@@ -229,19 +229,19 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name='trainingsession',
-            constraint=models.CheckConstraint(condition=models.Q(('end_at__gt', models.F('start_at'))), name='session_end_after_start'),
+            constraint=models.CheckConstraint(check=models.Q(('end_at__gt', models.F('start_at'))), name='session_end_after_start'),
         ),
         migrations.AddConstraint(
             model_name='trainingsession',
-            constraint=models.CheckConstraint(condition=models.Q(('capacity__gt', 0)), name='session_capacity_positive'),
+            constraint=models.CheckConstraint(check=models.Q(('capacity__gt', 0)), name='session_capacity_positive'),
         ),
         migrations.AddConstraint(
             model_name='membershipplan',
-            constraint=models.CheckConstraint(condition=models.Q(('price__gt', 0)), name='plan_price_positive'),
+            constraint=models.CheckConstraint(check=models.Q(('price__gt', 0)), name='plan_price_positive'),
         ),
         migrations.AddConstraint(
             model_name='membershipplan',
-            constraint=models.CheckConstraint(condition=models.Q(('duration_days__gt', 0)), name='plan_duration_positive'),
+            constraint=models.CheckConstraint(check=models.Q(('duration_days__gt', 0)), name='plan_duration_positive'),
         ),
         migrations.AddConstraint(
             model_name='favorite',

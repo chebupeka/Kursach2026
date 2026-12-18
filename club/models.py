@@ -62,7 +62,7 @@ class Hall(models.Model):
         verbose_name_plural = 'Залы'
         ordering = ['name']
         constraints = [
-            models.CheckConstraint(condition=Q(capacity__gt=0), name='hall_capacity_positive'),
+            models.CheckConstraint(check=Q(capacity__gt=0), name='hall_capacity_positive'),
         ]
 
     def __str__(self):
@@ -94,8 +94,8 @@ class MembershipPlan(models.Model):
         verbose_name_plural = 'Тарифы абонементов'
         ordering = ['price']
         constraints = [
-            models.CheckConstraint(condition=Q(price__gt=0), name='plan_price_positive'),
-            models.CheckConstraint(condition=Q(duration_days__gt=0), name='plan_duration_positive'),
+            models.CheckConstraint(check=Q(price__gt=0), name='plan_price_positive'),
+            models.CheckConstraint(check=Q(duration_days__gt=0), name='plan_duration_positive'),
         ]
 
     def __str__(self):
@@ -174,7 +174,7 @@ class Membership(models.Model):
                 name='one_open_membership_per_client',
             ),
             models.CheckConstraint(
-                condition=Q(end_date__isnull=True) | Q(end_date__gte=F('start_date')),
+                check=Q(end_date__isnull=True) | Q(end_date__gte=F('start_date')),
                 name='membership_dates_order',
             ),
         ]
@@ -259,9 +259,9 @@ class TrainingSession(models.Model):
         verbose_name_plural = 'Расписание занятий'
         ordering = ['start_at']
         constraints = [
-            models.CheckConstraint(condition=Q(end_at__gt=F('start_at')),
+            models.CheckConstraint(check=Q(end_at__gt=F('start_at')),
                                    name='session_end_after_start'),
-            models.CheckConstraint(condition=Q(capacity__gt=0), name='session_capacity_positive'),
+            models.CheckConstraint(check=Q(capacity__gt=0), name='session_capacity_positive'),
         ]
 
     def __str__(self):
@@ -385,7 +385,7 @@ class Review(models.Model):
         ordering = ['-created_at']
         constraints = [
             models.UniqueConstraint(fields=['client', 'trainer'], name='one_review_per_trainer'),
-            models.CheckConstraint(condition=Q(rating__gte=1, rating__lte=5), name='rating_1_5'),
+            models.CheckConstraint(check=Q(rating__gte=1, rating__lte=5), name='rating_1_5'),
         ]
 
     def __str__(self):
