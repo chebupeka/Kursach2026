@@ -69,6 +69,25 @@ class Hall(models.Model):
         return f'{self.name} ({self.capacity} чел.)'
 
 
+class HallCapacity(models.Model):
+    hall = models.ForeignKey(Hall, on_delete=models.CASCADE, verbose_name='Название зала')
+    year = models.PositiveSmallIntegerField('Год', validators=[
+        MinValueValidator(1000), MaxValueValidator(9999)])
+    capacity = models.PositiveSmallIntegerField('Вместимость', validators=[MinValueValidator(1)])
+
+    class Meta:
+        verbose_name = 'вместимость зала за год'
+        verbose_name_plural = 'Вместимость залов по годам'
+        ordering = ['-year', 'hall__name']
+        constraints = [
+            models.UniqueConstraint(fields=['hall', 'year'], name='unique_hall_year'),
+            models.CheckConstraint(check=Q(capacity__gt=0), name='annual_capacity_positive'),
+        ]
+
+    def __str__(self):
+        return f'{self.hall.name} — {self.year}'
+
+
 class MembershipPlan(models.Model):
     """Тариф абонемента: цена, срок действия, лимит посещений, допустимые тренировки."""
 

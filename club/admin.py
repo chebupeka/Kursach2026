@@ -2,7 +2,7 @@ from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 
 from . import services
-from .models import (Booking, Favorite, Hall, Membership, MembershipPlan, Notification,
+from .models import (Booking, Favorite, Hall, HallCapacity, Membership, MembershipPlan, Notification,
                      OperationLog, Review, TrainingSession, WorkoutType)
 
 
@@ -11,6 +11,18 @@ class WorkoutTypeAdmin(admin.ModelAdmin):
     list_display = ('name', 'intensity', 'duration_minutes', 'is_active')
     list_filter = ('intensity', 'is_active')
     search_fields = ('name',)
+
+
+@admin.register(HallCapacity)
+class HallCapacityAdmin(admin.ModelAdmin):
+    list_display = ('hall_name', 'year', 'capacity')
+    list_filter = ('year', 'hall')
+    search_fields = ('hall__name',)
+    list_select_related = ('hall',)
+
+    @admin.display(description='Название зала', ordering='hall__name')
+    def hall_name(self, obj):
+        return obj.hall.name
 
 
 @admin.register(Hall)

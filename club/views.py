@@ -20,7 +20,7 @@ from .forms import (ActivateMembershipForm, ClientFilterForm, HallForm, LogFilte
                     MembershipFilterForm, MembershipPlanForm, ReasonForm, ReviewForm,
                     ScheduleFilterForm, TrainerFilterForm, TrainingSessionForm, WorkoutTypeForm)
 from .history import history_for, log_operation, notify, snapshot
-from .models import (Booking, Favorite, Hall, Membership, MembershipPlan, Notification,
+from .models import (Booking, Favorite, Hall, HallCapacity, Membership, MembershipPlan, Notification,
                      OperationLog, Review, TrainingSession, WorkoutType)
 from .selectors import clients_queryset, filter_sessions, sessions_queryset, trainers_with_rating
 
@@ -426,7 +426,9 @@ def hall_list(request):
     halls = Hall.objects.annotate(
         upcoming=Count('sessions', filter=Q(sessions__start_at__gte=timezone.now(),
                                             sessions__status=TrainingSession.Status.SCHEDULED)))
-    return render(request, 'club/hall_list.html', {'halls': halls})
+    return render(request, 'club/hall_list.html', {
+        'halls': halls, 'capacities': HallCapacity.objects.select_related('hall'),
+    })
 
 
 class HallCreate(ManagerRequiredMixin, LoggedFormMixin, CreateView):
